@@ -1,0 +1,248 @@
+[
+  {
+    "id": "demo-safe",
+    "trigger": "safe",
+    "url": "https://google.com",
+    "analysis": {
+      "url": "https://google.com",
+      "domain": "google.com",
+      "riskScore": 4,
+      "riskLevel": "Safe",
+      "confidence": 99,
+      "localAnalysis": {
+        "protocol": "https",
+        "https": true,
+        "ipAddress": false,
+        "shortened": false,
+        "keywords": [],
+        "reasons": []
+      },
+      "googleSafeBrowsing": { "isSafe": true, "threatType": null },
+      "virusTotal": { "isSafe": true, "maliciousCount": 0, "suspiciousCount": 0, "harmlessCount": 85, "undetectedCount": 0, "communityReputation": 12, "categories": {}, "engineResults": {} },
+      "ssl": { "valid": true, "https": true, "expired": false, "selfSigned": false, "issuer": "Google Trust Services", "validFrom": "2026-01-01", "validTo": "2027-01-01", "daysRemaining": 180, "authError": null },
+      "domainInfo": { "registrationDate": "1997-09-15", "domainAgeDays": 10522, "registrar": "MarkMonitor Inc.", "tld": "com", "nameServers": ["ns1.google.com", "ns2.google.com"] },
+      "reasons": [],
+      "recommendation": "Safe to navigate. This URL passed all security checks."
+    },
+    "ai": {
+      "summary": "This website passed all structural and network security verification checks.",
+      "details": "The target domain is a highly reputable search index. It uses modern secure HTTPS encryption, maintains an active SSL certificate issued by Google Trust Services, and holds a mature registration history of over 25 years.",
+      "keyFindings": [
+        "Uses secure HTTPS connection",
+        "SSL Certificate is valid and active",
+        "0 threat detections across VirusTotal multi-engine registry",
+        "No matching entries in Google Safe Browsing blacklists",
+        "Highly reputable registration history"
+      ],
+      "recommendation": "Safe to Open",
+      "educationTip": "Always verify that the lock icon is present in the address bar before submitting any login forms."
+    }
+  },
+  {
+    "id": "demo-suspicious",
+    "trigger": "suspicious",
+    "url": "https://free-crypto-giveaway-airdrop.xyz",
+    "analysis": {
+      "url": "https://free-crypto-giveaway-airdrop.xyz",
+      "domain": "free-crypto-giveaway-airdrop.xyz",
+      "riskScore": 45,
+      "riskLevel": "Suspicious",
+      "confidence": 92,
+      "localAnalysis": {
+        "protocol": "https",
+        "https": true,
+        "ipAddress": false,
+        "shortened": false,
+        "keywords": ["free", "crypto"],
+        "reasons": ["Contains potential clickbait or promotion keywords in URL."]
+      },
+      "googleSafeBrowsing": { "isSafe": true, "threatType": null },
+      "virusTotal": { "isSafe": true, "maliciousCount": 0, "suspiciousCount": 1, "harmlessCount": 54, "undetectedCount": 0, "communityReputation": 0, "categories": {}, "engineResults": {} },
+      "ssl": { "valid": true, "https": true, "expired": false, "selfSigned": false, "issuer": "Let's Encrypt Authority", "validFrom": "2026-06-20", "validTo": "2026-09-20", "daysRemaining": 75, "authError": null },
+      "domainInfo": { "registrationDate": "2026-06-25", "domainAgeDays": 11, "registrar": "NameCheap Inc.", "tld": "xyz", "nameServers": ["dns1.registrar-servers.com", "dns2.registrar-servers.com"] },
+      "reasons": [
+        "The URL contains threat-sensitive or authority keywords: free, crypto.",
+        "The domain was registered only 11 days ago (new domain threat pattern)."
+      ],
+      "recommendation": "Exercise caution. New generic domains carrying financial keywords can indicate scam campaigns."
+    },
+    "ai": {
+      "summary": "This website has several unusual characteristics. Verify details before proceeding.",
+      "details": "Although the connection utilizes valid HTTPS encryption, the domain was registered only 11 days ago under an inexpensive .xyz extension. It also incorporates promotional financial elements ('free', 'crypto') typical of short-lived airdrop scams.",
+      "keyFindings": [
+        "Domain registration age is very young (11 days old)",
+        "Incorporates financial keywords ('free', 'crypto') in URL path",
+        "Uses generic Top Level Domain (.xyz) frequently abused by bad actors",
+        "TLS Certificate is active but age warrants manual verification"
+      ],
+      "recommendation": "Proceed with Caution",
+      "educationTip": "Be suspicious of unsolicited financial promises or free distributions hosted on new domains."
+    }
+  },
+  {
+    "id": "demo-malicious",
+    "trigger": "malicious",
+    "url": "http://malicious-zip-download-server.net/updater.exe",
+    "analysis": {
+      "url": "http://malicious-zip-download-server.net/updater.exe",
+      "domain": "malicious-zip-download-server.net",
+      "riskScore": 95,
+      "riskLevel": "MALICIOUS",
+      "confidence": 98,
+      "localAnalysis": {
+        "protocol": "http",
+        "https": false,
+        "ipAddress": false,
+        "shortened": false,
+        "keywords": ["update"],
+        "reasons": ["Uses unencrypted HTTP protocol, targets executable download."]
+      },
+      "googleSafeBrowsing": { "isSafe": false, "threatType": "MALWARE", "platformType": "ANY_PLATFORM", "threatEntry": "URL", "threatName": "MALWARE" },
+      "virusTotal": { "isSafe": false, "maliciousCount": 42, "suspiciousCount": 3, "harmlessCount": 15, "undetectedCount": 0, "communityReputation": -56, "categories": {}, "engineResults": { "Avira": { "category": "malicious", "result": "trojan" }, "Kaspersky": { "category": "malicious", "result": "downloader" } } },
+      "ssl": { "valid": false, "https": false, "expired": true, "selfSigned": true, "issuer": "Self-Signed Certificate", "validFrom": "2025-01-01", "validTo": "2025-06-01", "daysRemaining": 0, "authError": "CERT_HAS_EXPIRED" },
+      "domainInfo": { "registrationDate": "2026-07-01", "domainAgeDays": 5, "registrar": "DomainParking LLC", "tld": "net", "nameServers": ["ns1.dns-server.com"] },
+      "reasons": [
+        "The website uses HTTP instead of HTTPS, transmitting data in plain unencrypted text.",
+        "Google Safe Browsing flagged the site as unsafe (Threat Type: MALWARE).",
+        "VirusTotal engines flagged this site as malicious (42 detections).",
+        "The SSL certificate is invalid or failed verification.",
+        "The domain was registered only 5 days ago."
+      ],
+      "recommendation": "Redirection blocked. Do not attempt to download executable packages from this host."
+    },
+    "ai": {
+      "summary": "This website is highly dangerous and attempts to distribute malicious software.",
+      "details": "Google Safe Browsing and 42 distinct security engines on VirusTotal have blacklisted this host. The server uses plain unencrypted HTTP (no valid certificate) and is pushing an executable binary payload (.exe) under a newly registered domain.",
+      "keyFindings": [
+        "Blacklisted by Google Safe Browsing under Malware classification",
+        "42 positive virus detections flagged by VirusTotal scanners",
+        "Unencrypted HTTP connection with failed SSL certificate",
+        "Executable binary download (.exe) targeted directly by URL",
+        "Domain registered only 5 days ago"
+      ],
+      "recommendation": "Do Not Open",
+      "educationTip": "Never download updates, apps, or execute binary files sourced from QR codes found in public places."
+    }
+  },
+  {
+    "id": "demo-payment",
+    "trigger": "paypal",
+    "url": "https://paypal-security-update.com/login",
+    "analysis": {
+      "url": "https://paypal-security-update.com/login",
+      "domain": "paypal-security-update.com",
+      "riskScore": 92,
+      "riskLevel": "MALICIOUS",
+      "confidence": 96,
+      "localAnalysis": {
+        "protocol": "https",
+        "https": true,
+        "ipAddress": false,
+        "shortened": false,
+        "keywords": ["paypal", "security", "login", "update"],
+        "reasons": ["Impersonates payment brand, gathers credentials."]
+      },
+      "googleSafeBrowsing": { "isSafe": false, "threatType": "SOCIAL_ENGINEERING", "platformType": "ANY_PLATFORM", "threatEntry": "URL", "threatName": "SOCIAL_ENGINEERING" },
+      "virusTotal": { "isSafe": false, "maliciousCount": 8, "suspiciousCount": 2, "harmlessCount": 55, "undetectedCount": 0, "communityReputation": -18, "categories": {}, "engineResults": { "Avira": { "category": "malicious", "result": "phishing" }, "BitDefender": { "category": "malicious", "result": "phishing" } } },
+      "ssl": { "valid": true, "https": true, "expired": false, "selfSigned": false, "issuer": "Let's Encrypt Authority", "validFrom": "2026-06-28", "validTo": "2026-09-28", "daysRemaining": 83, "authError": null },
+      "domainInfo": { "registrationDate": "2026-07-02", "domainAgeDays": 4, "registrar": "NameCheap Inc.", "tld": "com", "nameServers": ["dns1.registrar-servers.com"] },
+      "reasons": [
+        "The URL contains threat-sensitive or authority keywords: paypal, security, login, update.",
+        "Google Safe Browsing flagged the site as unsafe (Threat Type: SOCIAL_ENGINEERING).",
+        "VirusTotal engines flagged this site as malicious (8 detections).",
+        "The domain was registered only 4 days ago."
+      ],
+      "recommendation": "Fake payment interface detected. Redirection blocked to prevent credential interception."
+    },
+    "ai": {
+      "summary": "This website is an active phishing portal designed to harvest payment credentials.",
+      "details": "This page attempts to mimic the PayPal login screen to harvest account access keys. Google Safe Browsing and 8 VirusTotal engines have classified it as social engineering, and the host domain is only 4 days old.",
+      "keyFindings": [
+        "Blacklisted by Google Safe Browsing for phishing activities",
+        "8 security engines flagged phishing indicators on VirusTotal",
+        "Impersonates PayPal branding using keyword typosquatting",
+        "Domain registered only 4 days ago"
+      ],
+      "recommendation": "Do Not Open",
+      "educationTip": "Always navigate to banking or payment websites directly via bookmarks or search engines rather than external link pings."
+    }
+  },
+  {
+    "id": "demo-shortened",
+    "trigger": "bit.ly",
+    "url": "https://bit.ly/secure-redirect-mvp",
+    "analysis": {
+      "url": "https://bit.ly/secure-redirect-mvp",
+      "domain": "bit.ly",
+      "riskScore": 30,
+      "riskLevel": "Suspicious",
+      "confidence": 95,
+      "localAnalysis": {
+        "protocol": "https",
+        "https": true,
+        "ipAddress": false,
+        "shortened": true,
+        "keywords": ["secure"],
+        "reasons": ["Conceals redirect destination via URL shortener."]
+      },
+      "googleSafeBrowsing": { "isSafe": true, "threatType": null },
+      "virusTotal": { "isSafe": true, "maliciousCount": 0, "suspiciousCount": 0, "harmlessCount": 70, "undetectedCount": 0, "communityReputation": 120, "categories": {}, "engineResults": {} },
+      "ssl": { "valid": true, "https": true, "expired": false, "selfSigned": false, "issuer": "DigiCert SHA2 Secure Server", "validFrom": "2026-01-01", "validTo": "2027-01-01", "daysRemaining": 180, "authError": null },
+      "domainInfo": { "registrationDate": "2008-03-24", "domainAgeDays": 6678, "registrar": "MarkMonitor Inc.", "tld": "ly", "nameServers": ["ns1.bit.ly"] },
+      "reasons": [
+        "The link uses a known URL shortening domain which masks the true target destination."
+      ],
+      "recommendation": "The link destination is hidden. Proceed with caution."
+    },
+    "ai": {
+      "summary": "This URL is shortened, hiding the final redirect destination.",
+      "details": "Although the shortening host (bit.ly) is a safe and authenticated domain, the target destination it routes to remains hidden from immediate view, a method commonly used to bypass security pings.",
+      "keyFindings": [
+        "Uses bit.ly URL shortening redirection",
+        "Decoded destination remains hidden until click resolution",
+        "Shortener domain itself is secure and trusted, but hides final hop"
+      ],
+      "recommendation": "Proceed with Caution",
+      "educationTip": "Always audit shortened links through pre-verification decoders to identify the final URL before navigation."
+    }
+  },
+  {
+    "id": "demo-http",
+    "trigger": "http://",
+    "url": "http://unencrypted-insecure-portal.com",
+    "analysis": {
+      "url": "http://unencrypted-insecure-portal.com",
+      "domain": "unencrypted-insecure-portal.com",
+      "riskScore": 25,
+      "riskLevel": "Suspicious",
+      "confidence": 90,
+      "localAnalysis": {
+        "protocol": "http",
+        "https": false,
+        "ipAddress": false,
+        "shortened": false,
+        "keywords": [],
+        "reasons": ["Transmits data in plaintext."]
+      },
+      "googleSafeBrowsing": { "isSafe": true, "threatType": null },
+      "virusTotal": { "isSafe": true, "maliciousCount": 0, "suspiciousCount": 0, "harmlessCount": 45, "undetectedCount": 0, "communityReputation": 0, "categories": {}, "engineResults": {} },
+      "ssl": { "valid": false, "https": false, "expired": false, "selfSigned": false, "issuer": null, "validFrom": null, "validTo": null, "daysRemaining": 0, "authError": "NO_CERTIFICATE" },
+      "domainInfo": { "registrationDate": "2020-04-12", "domainAgeDays": 2276, "registrar": "GoDaddy LLC", "tld": "com", "nameServers": ["ns1.godaddy.com"] },
+      "reasons": [
+        "The website uses HTTP instead of HTTPS, transmitting data in plain unencrypted text."
+      ],
+      "recommendation": "Unencrypted connection. Do not input login details."
+    },
+    "ai": {
+      "summary": "This website uses HTTP instead of HTTPS, transmitting data in plain unencrypted text.",
+      "details": "The site does not possess a valid SSL/TLS certificate. Any communication between your browser and this server will occur in unencrypted plaintext, exposing you to credentials sniffing.",
+      "keyFindings": [
+        "Uses unencrypted HTTP protocol",
+        "No SSL/TLS certificate configured on the server",
+        "Connection is susceptible to interception"
+      ],
+      "recommendation": "Proceed with Caution",
+      "educationTip": "Ensure websites have 'https://' prefixes in the address bar before submitting any text forms."
+    }
+  }
+]
