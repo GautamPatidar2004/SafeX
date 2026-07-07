@@ -11,6 +11,7 @@ const Dashboard = lazy(() => import('../pages/Dashboard/Dashboard'));
 const Scanner = lazy(() => import('../pages/Scanner/Scanner'));
 const History = lazy(() => import('../pages/History/History'));
 const Settings = lazy(() => import('../pages/Settings/Settings'));
+const LinkAnalyzer = lazy(() => import('../pages/LinkAnalyzer/LinkAnalyzer'));
 const NotFound = lazy(() => import('../pages/NotFound/NotFound'));
 
 const AppRoutes = () => {
@@ -30,6 +31,7 @@ const AppRoutes = () => {
         <Route element={<DashboardLayout />}>
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/scanner" element={<Scanner />} />
+          <Route path="/link-analyzer" element={<LinkAnalyzer />} />
           <Route path="/history" element={<History />} />
           <Route path="/settings" element={<Settings />} />
         </Route>

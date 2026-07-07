@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   QrCode, 
+  Link2,
   History, 
   ShieldAlert, 
   Settings, 
@@ -15,6 +16,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
   const menuItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { name: 'Scan QR', path: '/scanner', icon: QrCode },
+    { name: 'Link Analyzer', path: '/link-analyzer', icon: Link2 },
     { name: 'History', path: '/history', icon: History },
     { name: 'Threat Reports', path: '/threat-reports', icon: ShieldAlert, isComingSoon: true },
     { name: 'Settings', path: '/settings', icon: Settings },
