@@ -140,67 +140,161 @@ const Scanner = () => {
     setStatus('Scanning...');
     resetTimeline();
 
+    // 1. Secure context and browser capabilities validation
+    if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      setPermissionState('denied');
+      setStatus('Error');
+      setError('Secure Context Required: Modern mobile browsers block camera access in non-HTTPS (insecure) connections. Access this site via HTTPS or localhost.');
+      setLoading(false);
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setPermissionState('notfound');
+      setStatus('Error');
+      setError('Browser Unsupported: Your browser or web container does not support camera capture APIs.');
+      setLoading(false);
+      return;
+    }
+
     try {
-      let cameraList = devices;
-      if (cameraList.length === 0) {
-        cameraList = await Html5Qrcode.getCameras();
-        setDevices(cameraList);
-      }
-
-      if (!cameraList || cameraList.length === 0) {
-        setPermissionState('notfound');
-        setStatus('Error');
-        setError('No active camera hardware detected on this device.');
-        setLoading(false);
-        return;
-      }
-
-      const selectedCam = cameraList[currentDeviceIndex];
-
       if (!html5QrCodeRef.current) {
         html5QrCodeRef.current = new Html5Qrcode(elementId);
       }
 
-      await html5QrCodeRef.current.start(
-        selectedCam.id,
-        {
-          fps: 15,
-          qrbox: (width, height) => {
-            const size = Math.min(width, height) * 0.7;
-            return { width: size, height: size };
+      // If we don't have camera list populated yet, try starting directly with facingMode: "environment"
+      // to trigger permission request without enumerateDevices block.
+      let cameraConfig;
+      if (devices.length > 0) {
+        cameraConfig = devices[currentDeviceIndex].id;
+      } else {
+        cameraConfig = { facingMode: "environment" };
+      }
+
+      try {
+        await html5QrCodeRef.current.start(
+          cameraConfig,
+          {
+            fps: 15,
+            qrbox: (width, height) => {
+              const size = Math.min(width, height) * 0.7;
+              return { width: size, height: size };
+            }
+          },
+          (text) => {
+            handleQrDetected(text);
+          },
+          (err) => {
+            // Standard noise ignored
           }
-        },
-        (text) => {
-          handleQrDetected(text);
-        },
-        (err) => {
-          // Standard noise ignored
+        );
+      } catch (startErr) {
+        // Graceful fallback if environment/back camera is not available on this hardware
+        if (devices.length === 0) {
+          console.warn('[Scanner] environment camera start failed, attempting user-facing camera fallback...', startErr);
+          try {
+            await html5QrCodeRef.current.start(
+              { facingMode: "user" },
+              {
+                fps: 15,
+                qrbox: (width, height) => {
+                  const size = Math.min(width, height) * 0.7;
+                  return { width: size, height: size };
+                }
+              },
+              (text) => handleQrDetected(text),
+              (err) => {}
+            );
+          } catch (userErr) {
+            console.warn('[Scanner] user-facing camera start failed, falling back to camera list enumeration...', userErr);
+            // Finally, fall back to enumerating cameras
+            const cameraList = await Html5Qrcode.getCameras();
+            setDevices(cameraList);
+            if (cameraList && cameraList.length > 0) {
+              await html5QrCodeRef.current.start(
+                cameraList[0].id,
+                {
+                  fps: 15,
+                  qrbox: (width, height) => {
+                    const size = Math.min(width, height) * 0.7;
+                    return { width: size, height: size };
+                  }
+                },
+                (text) => handleQrDetected(text),
+                (err) => {}
+              );
+            } else {
+              throw new Error('No active camera hardware found or permission denied.');
+            }
+          }
+        } else {
+          throw startErr;
         }
-      );
+      }
 
       setIsScanning(true);
       setPermissionState('granted');
       setStatus('Scanning...');
 
-      const track = html5QrCodeRef.current.getRunningTrack();
-      if (track) {
-        const capabilities = track.getCapabilities();
+      // Populate device list dynamically after successful permission grant & stream start
+      if (devices.length === 0) {
+        try {
+          const cameraList = await Html5Qrcode.getCameras();
+          setDevices(cameraList);
+          
+          // Match running track settings to select current device index
+          try {
+            const activeSettings = html5QrCodeRef.current.getRunningTrackSettings();
+            const activeDeviceId = activeSettings.deviceId;
+            
+            if (activeDeviceId && cameraList.length > 0) {
+              const index = cameraList.findIndex(cam => cam.id === activeDeviceId);
+              if (index !== -1) {
+                setCurrentDeviceIndex(index);
+              }
+            }
+          } catch (e) {
+            console.warn('[Scanner] Failed to match running camera settings:', e);
+          }
+        } catch (e) {
+          console.warn('[Scanner] Failed to fetch device list after starting:', e);
+        }
+      }
+
+      try {
+        const capabilities = html5QrCodeRef.current.getRunningTrackCapabilities();
         setTorchSupported(!!capabilities.torch);
         setTorchOn(false);
+      } catch (e) {
+        console.warn('[Scanner] Failed to get running track capabilities:', e);
+        setTorchSupported(false);
       }
 
     } catch (err) {
       console.error('[Scanner] Startup failure:', err);
       const errMsg = err.toString().toLowerCase();
       
-      if (errMsg.includes('permission') || errMsg.includes('notallowed')) {
+      // Clean up the html5-qrcode instance on failure to prevent transition locks
+      if (html5QrCodeRef.current) {
+        try {
+          html5QrCodeRef.current.clear();
+        } catch (clearErr) {
+          console.warn('[Scanner] Failed to clear scanner instance on startup error:', clearErr);
+        }
+        html5QrCodeRef.current = null;
+      }
+
+      if (errMsg.includes('permission') || errMsg.includes('notallowed') || errMsg.includes('permission denied')) {
         setPermissionState('denied');
-        setError('Camera permission blocked by browser privacy controls.');
-      } else if (errMsg.includes('busy') || errMsg.includes('readable')) {
+        setError('Camera permission denied: Please grant camera access in browser privacy controls.');
+      } else if (errMsg.includes('busy') || errMsg.includes('readable') || errMsg.includes('in use') || errMsg.includes('could not start video source')) {
         setPermissionState('busy');
-        setError('Camera stream is locked or busy in another application.');
+        setError('Camera already in use: The hardware stream is locked by another app or tab.');
+      } else if (errMsg.includes('not found') || errMsg.includes('no device') || errMsg.includes('devicesnotfound')) {
+        setPermissionState('notfound');
+        setError('No camera found: We could not detect any optical capture hardware on this device.');
       } else {
-        setError(err.message || 'Vulnerability scanning engine failed to access hardware.');
+        setError(err.message || 'Camera initialization failed: The browser failed to access the optical device.');
       }
       
       setStatus('Error');
@@ -257,11 +351,13 @@ const Scanner = () => {
         setIsScanning(true);
         setStatus('Scanning...');
 
-        const track = html5QrCodeRef.current.getRunningTrack();
-        if (track) {
-          const capabilities = track.getCapabilities();
+        try {
+          const capabilities = html5QrCodeRef.current.getRunningTrackCapabilities();
           setTorchSupported(!!capabilities.torch);
           setTorchOn(false);
+        } catch (e) {
+          console.warn('[Scanner] Failed to get running track capabilities:', e);
+          setTorchSupported(false);
         }
       } catch (err) {
         console.error('[Scanner] Switch device error:', err);
@@ -302,8 +398,10 @@ const Scanner = () => {
     await handleStopScan();
 
     try {
-      const html5Qr = new Html5Qrcode(elementId);
-      const text = await html5Qr.scanFile(file, false);
+      if (!html5QrCodeRef.current) {
+        html5QrCodeRef.current = new Html5Qrcode(elementId);
+      }
+      const text = await html5QrCodeRef.current.scanFile(file, false);
       handleQrDetected(text);
     } catch (err) {
       console.error('[Scanner] File upload QR scan error:', err);
@@ -314,20 +412,23 @@ const Scanner = () => {
     }
   };
 
-  const handleQrDetected = (text) => {
+  const handleQrDetected = async (text) => {
     if (!text || text.trim() === '') return;
 
     if (html5QrCodeRef.current && html5QrCodeRef.current.isScanning) {
       try {
-        html5QrCodeRef.current.pause(true);
-        setStatus('QR Detected');
+        await html5QrCodeRef.current.stop();
+        setIsScanning(false);
+        setTorchSupported(false);
+        setTorchOn(false);
       } catch (err) {
-        console.error('[Scanner] Failed to pause stream:', err);
+        console.error('[Scanner] Failed to stop stream on QR detection:', err);
       }
     }
 
     const parsedText = text.trim();
     setDecodedText(parsedText);
+    setStatus('QR Detected');
 
     // 1. Identify QR content category (Task requirement)
     const type = determineQrType(parsedText);
@@ -535,19 +636,9 @@ const Scanner = () => {
   };
 
   const handleScanAgain = () => {
-    if (html5QrCodeRef.current) {
-      try {
-        html5QrCodeRef.current.resume();
-        setDecodedText('');
-        setQrType('Text');
-        setStatus('Scanning...');
-      } catch (err) {
-        console.error('[Scanner] Resume error, attempting complete restart:', err);
-        handleStartScan();
-      }
-    } else {
-      handleStartScan();
-    }
+    setDecodedText('');
+    setQrType('Text');
+    handleStartScan();
   };
 
   const handleCancelPreview = () => {
@@ -670,8 +761,20 @@ Secured by SafeQR Scanner Engine.`;
         {/* Scanner Viewport / Results Card (Col 7) */}
         <div className="lg:col-span-7 flex flex-col items-center gap-6">
           
+          {/* Always mount the scanner viewport container in the DOM to prevent html5-qrcode startup errors,
+              but hide it visually if permissions are blocked, an error has occurred, or a QR code is active. */}
+          <div className={decodedText !== '' || permissionState === 'denied' || permissionState === 'notfound' || permissionState === 'busy' || status === 'Error' ? "hidden" : "w-full flex justify-center"}>
+            <ScannerCamera 
+              elementId={elementId}
+              isScanning={isScanning}
+              loading={loading}
+              status={status}
+              onFileUpload={handleFileUpload}
+            />
+          </div>
+
           {decodedText === '' ? (
-            /* ACTIVE SCANNER VIEW */
+            /* ACTIVE SCANNER VIEW CARDS & CONTROLS */
             <>
               {permissionState === 'denied' || permissionState === 'notfound' || permissionState === 'busy' ? (
                 <PermissionCard 
@@ -684,15 +787,7 @@ Secured by SafeQR Scanner Engine.`;
                   onRetry={handleStartScan}
                   onReset={handleStopScan}
                 />
-              ) : (
-                <ScannerCamera 
-                  elementId={elementId}
-                  isScanning={isScanning}
-                  loading={loading}
-                  status={status}
-                  onFileUpload={handleFileUpload}
-                />
-              )}
+              ) : null}
 
               {permissionState !== 'denied' && permissionState !== 'notfound' && permissionState !== 'busy' && status !== 'Error' && (
                 <ScannerControls 
